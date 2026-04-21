@@ -347,11 +347,17 @@ limitations under the License.
                       <div class="input-group-prepend mr-2">
                         <span class="input-group-text"><span class="amount-font material-icons">attach_money</span></span>
                       </div>
-                      <input class="form-control amount-font" type="number" autocomplete="off" step="0.01" id="payment-amount" name="amount" placeholder="0.00" min="0.01" max="{{ balance / 100 if balance is not none }}" required>
+                      <input class="form-control amount-font" type="number" autocomplete="off" step="0.01" id="payment-amount" name="amount" placeholder="0.00" min="0.01" max="{{ ((balance / 100) / (1 + (bank_transfer_fee_bps / 10000))) | round(2, 'floor') if balance is not none }}" required>
                       <div class="invalid-feedback">
-                        Please enter a valid amount.
+                        Please enter a valid amount that keeps your total debit, including the 1% transfer fee, within your balance.
                       </div>
                     </div>
+                    <small class="text-muted d-block" id="payment-fee-note">
+                      A 1% bank transfer fee applies to every payment.
+                    </small>
+                    <small class="text-muted d-block" id="payment-total-preview">
+                      Total debit: $0.00
+                    </small>
                   </div>
                 </div>
               </div>

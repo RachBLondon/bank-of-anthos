@@ -40,16 +40,37 @@ document.addEventListener("DOMContentLoaded", function(event) {
 
   // Send payment modal client-side validation
   var paymentForm = document.querySelector("#payment-form");
+  var paymentAmountInput = document.querySelector("#payment-amount");
+  var paymentTotalPreview = document.querySelector("#payment-total-preview");
+
+  function calculatePaymentFee(amount) {
+    return Math.round(amount * 0.01 * 100) / 100;
+  }
+
+  function updatePaymentTotalPreview() {
+    var paymentAmount = Number(paymentAmountInput.value || 0);
+    var paymentFee = calculatePaymentFee(paymentAmount);
+    var totalDebit = paymentAmount + paymentFee;
+    paymentTotalPreview.textContent = "Total debit: $" + totalDebit.toFixed(2)
+      + " ($" + paymentAmount.toFixed(2) + " transfer + $" + paymentFee.toFixed(2) + " fee)";
+  }
+
   paymentForm.addEventListener("submit", function(e) {
     // Check if account number is required
     document.querySelector("#contact_account_num").required = (document.querySelector("#payment-accounts").value == "add");
 
-    if(!paymentForm.checkValidity() || document.querySelector("#payment-amount").value <= 0.00){
+    var paymentAmount = Number(paymentAmountInput.value || 0);
+    var totalDebit = paymentAmount + calculatePaymentFee(paymentAmount);
+    var paymentMax = Number(paymentAmountInput.max || 0);
+
+    if (!paymentForm.checkValidity() || paymentAmount <= 0.00 || paymentAmount > paymentMax) {
       e.preventDefault();
       e.stopPropagation();
     }
     paymentForm.classList.add("was-validated");
   });
+
+  paymentAmountInput.addEventListener("input", updatePaymentTotalPreview);
 
   // Reset form on cancel event
   document.querySelectorAll(".payment-cancel").forEach((paymentCancel) => {
@@ -96,6 +117,7 @@ document.addEventListener("DOMContentLoaded", function(event) {
       // generate new uuids
       document.querySelector("#payment-uuid").value = uuidv4();
       document.querySelector("#deposit-uuid").value = uuidv4();
+      updatePaymentTotalPreview();
   }
   RefreshModals();
 });
