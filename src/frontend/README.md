@@ -14,7 +14,7 @@ Implemented in Python with Flask.
 | `/login`   | GET   |       |  Renders login page if not authenticated. Otherwise redirects to `/home`                  |
 | `/login`   | POST  |       |  Submits login request to `userservice`                                                   |
 | `/logout`  | POST  | 🔒    | delete local authentication token and redirect to `/login`                                |
-| `/payment` | POST  | 🔒    |  Submits a new internal payment transaction to `ledgerwriter`                             |
+| `/payment` | POST  | 🔒    |  Submits a new internal payment transaction to `ledgerwriter`, debiting an additional 1% transfer fee |
 | `/ready`   | GET   |       |  Readiness probe endpoint.                                                                |
 | `/signup`  | GET   |       |  Renders signup page if not authenticated. Otherwise redirects to `/home`                 |
 | `/signup`  | POST  |       |  Submits new user signup request to `userservice`                                         |

@@ -49,6 +49,13 @@ from traced_thread_pool_executor import TracedThreadPoolExecutor
 BALANCE_NAME = "balance"
 CONTACTS_NAME = "contacts"
 TRANSACTION_LIST_NAME = "transaction_list"
+BANK_TRANSFER_FEE_BPS = 100
+
+
+def calculate_bank_transfer_fee(amount_cents):
+    """Return the 1% bank transfer fee in cents, rounded half up."""
+    return int((Decimal(amount_cents) * Decimal(BANK_TRANSFER_FEE_BPS) / Decimal(10000))
+               .quantize(Decimal('1')))
 
 # pylint: disable-msg=too-many-locals
 # pylint: disable-msg=too-many-branches
@@ -159,6 +166,7 @@ def create_app():
                                account_id=account_id,
                                balance=api_response[BALANCE_NAME],
                                bank_name=os.getenv('BANK_NAME', 'Bank of Anthos'),
+                               bank_transfer_fee_bps=BANK_TRANSFER_FEE_BPS,
                                cluster_name=cluster_name,
                                contacts=api_response[CONTACTS_NAME],
                                cymbal_logo=os.getenv('CYMBAL_LOGO', 'false'),
@@ -230,17 +238,20 @@ def create_app():
 
             user_input = request.form['amount']
             payment_amount = int(Decimal(user_input) * 100)
+            payment_fee = calculate_bank_transfer_fee(payment_amount)
+            total_payment_amount = payment_amount + payment_fee
             transaction_data = {"fromAccountNum": account_id,
                                 "fromRoutingNum": app.config['LOCAL_ROUTING'],
                                 "toAccountNum": recipient,
                                 "toRoutingNum": app.config['LOCAL_ROUTING'],
-                                "amount": payment_amount,
+                                "amount": total_payment_amount,
                                 "uuid": request.form['uuid']}
             _submit_transaction(transaction_data)
             app.logger.info('Payment initiated successfully.')
             return redirect(code=303,
                             location=url_for('home',
-                                             msg='Payment successful',
+                                             msg='Payment successful. Includes {}'.format(
+                                                 format_currency(payment_fee)),
                                              _external=True,
                                              _scheme=app.config['SCHEME']))
 
